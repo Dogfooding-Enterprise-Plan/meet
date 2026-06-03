@@ -10,7 +10,8 @@ and this project adheres to
 
 ### Added
 
-- 
+- ✨(backend) add command to clean pending and deleted files
+- 🧱(helm) run clean files command as cronjob
 
 ## [1.18.0] - 2026-06-03
 
