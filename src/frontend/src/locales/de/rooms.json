@@ -295,6 +295,7 @@
         "warningUploadDisabled": "Persönliche Hintergründe werden derzeit nicht von einem Meeting zum anderen gespeichert.",
         "uploadLimitReached": "Du kannst keine weiteren persönlichen Hintergründe hinzufügen.",
         "uploadInProgress": "Datei wird hochgeladen…",
+        "deleteLabel": "Benutzerdefinierten Hintergrund löschen:",
         "errors": {
           "close": "Schließen",
           "file_too_large": {

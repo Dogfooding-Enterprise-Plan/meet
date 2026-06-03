@@ -8,6 +8,10 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- ♿️(frontend) improve accessibilty of the Effects panel #1401
+
 ## [1.18.0] - 2026-06-03
 
 ### Added

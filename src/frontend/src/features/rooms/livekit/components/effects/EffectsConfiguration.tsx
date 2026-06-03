@@ -400,6 +400,8 @@ export const EffectsConfiguration = ({
       config: ProcessorConfig
       isSelected: boolean
       tooltip: string
+      ariaLabel: string
+      ariaDeleteLabel: string
       file: ApiFileItem
     }[]
   }>(() => {
@@ -445,9 +447,11 @@ export const EffectsConfiguration = ({
         }
         const id = deriveIdFromProcessorConfig(config)
         const isSelected = selectedId === id
-        const prefix = isSelected ? 'selectedLabel' : 'apply'
         const backgroundName = t(`virtual.presets.descriptions.${index}`)
-        const ariaLabel = `${t(`virtual.presets.${prefix}`)} ${backgroundName}`
+        const ariaLabelPrefix = t(
+          isSelected ? `virtual.selectedLabel` : `virtual.apply`
+        )
+        const ariaLabel = `${ariaLabelPrefix} ${backgroundName}`
 
         return {
           tooltip: backgroundName,
@@ -469,13 +473,21 @@ export const EffectsConfiguration = ({
           }
 
           const id = deriveIdFromProcessorConfig(config)
+          const isSelected = selectedId === id
+          const ariaLabelPrefix = t(
+            isSelected ? `virtual.selectedLabel` : `virtual.apply`
+          )
+          const ariaLabel = `${ariaLabelPrefix} ${file.title}`
+          const ariaDeleteLabel = `${t('virtual.personal.deleteLabel')} ${file.title}`
 
           return {
             tooltip: file.title,
             id,
             config,
-            isSelected: selectedId === id,
+            isSelected,
             file,
+            ariaLabel,
+            ariaDeleteLabel,
           }
         }),
     }
@@ -730,7 +742,7 @@ export const EffectsConfiguration = ({
                           <VisualOnlyTooltip tooltip={option.tooltip}>
                             <ToggleButton
                               variant="bigSquare"
-                              aria-label={option.tooltip}
+                              aria-label={option.ariaLabel}
                               isDisabled={processorOptions.isDisabled}
                               onChange={getHandleSelectChangeFile(option.file)}
                               isSelected={option.isSelected}
@@ -753,6 +765,7 @@ export const EffectsConfiguration = ({
                                 transition: 'opacity 0.2s ease-in-out',
                               })
                             }
+                            aria-label={option.ariaDeleteLabel}
                             size={'xs'}
                             variant={'tertiary'}
                             onClick={() => {
@@ -780,9 +793,13 @@ export const EffectsConfiguration = ({
                       >
                         <ToggleButton
                           variant="bigSquare"
-                          aria-label={
-                            uploadNotPossibleSnap.imageBackgroundConfig.label
-                          }
+                          aria-label={`${t(
+                            deriveIdFromProcessorConfig(
+                              uploadNotPossibleSnap.imageBackgroundConfig
+                            ) === selectedId
+                              ? `virtual.selectedLabel`
+                              : `virtual.apply`
+                          )} ${uploadNotPossibleSnap.imageBackgroundConfig.label}`}
                           isDisabled={
                             processorOptions.isDisabled ||
                             createFileMutation.isPending
