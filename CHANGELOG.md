@@ -8,6 +8,10 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- 
+
 ## [1.18.0] - 2026-06-03
 
 ### Added
