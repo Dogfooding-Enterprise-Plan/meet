@@ -5,11 +5,14 @@
 import json
 import time
 from datetime import datetime
+from typing import Any
+from urllib.parse import urljoin
 
-import openai
+import requests
 import sentry_sdk
 from celery import Celery, signals
 from celery.utils.log import get_task_logger
+from openai.types.audio import Transcription
 from requests import exceptions
 
 from summary.core.analytics import MetadataManager, get_analytics
@@ -101,11 +104,6 @@ def transcribe_audio(
         )
 
     logger.info("Initiating WhisperX client")
-    whisperx_client = openai.OpenAI(
-        api_key=settings.whisperx_api_key.get_secret_value(),
-        base_url=settings.whisperx_base_url,
-        max_retries=settings.whisperx_max_retries,
-    )
 
     # Transcription
     try:
@@ -130,8 +128,47 @@ def transcribe_audio(
 
             # Call remote service for transcription
             transcription_start_time = time.time()
-            transcription = whisperx_client.audio.transcriptions.create(
-                model=settings.whisperx_asr_model, file=audio_file, language=language
+
+            api_key = settings.whisperx_api_key.get_secret_value()
+            base_url = settings.whisperx_base_url
+
+            # We use a manual call to the transcripion endpoint to avoid
+            # the OpenAI lib striping elements from the response, since
+            # we expect a non-standard format, and setting response_format
+            # to "diarized_json" makes the lib cast the payload to their
+            # standard.
+            # At the same time "diarized_json" should be the value
+            # provided to STT endpoints in our context
+            url = urljoin(base_url.rstrip("/") + "/", "audio/transcriptions")
+            res = requests.post(
+                url,
+                data={
+                    "model": settings.whisperx_asr_model,
+                    "language": language,
+                    "timestamp_granularities": ["word", "segment"],
+                    "response_format": "diarized_json",
+                },
+                files={"file": audio_file},
+                headers={"Authorization": f"Bearer {api_key}"},
+                # Mimic OpenAI's timeout settings
+                timeout=(60, 10 * 60),
+            )
+            if 200 < res.status_code < 300:
+                raise RuntimeError("WhisperX transcription failed, %s", res.text)
+
+            transcription_json: dict[str, Any] = res.json()
+            # We remove the "usage" key from the transcription_json dictionary
+            # as it may cause issues with parsing inside the Transcription model
+            transcription_json.pop("usage", None)
+
+            # We force the use of the Transcription model here
+            # to avoid changing too much code for now.
+            # Note that it should be WhisperXResponse instead.
+            transcription = Transcription.model_validate(
+                # We add a dummy "text" to make the model validate
+                {**transcription_json, "text": ""},
+                extra="allow",
+                strict=False,
             )
 
             # Logging

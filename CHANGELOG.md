@@ -8,6 +8,10 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- ✨(summary) generalized stt api call #1420
+
 ## [1.20.0] - 2026-06-12
 
 ### Changed
